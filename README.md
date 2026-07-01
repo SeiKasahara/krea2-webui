@@ -109,6 +109,8 @@ This is a local research/hobby tool. By using it you agree to the
 
 ## UI
 
+You may use redcraft as community model
+
 <img src="assets/UI.png" alt="UI">
 
 ---
