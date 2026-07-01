@@ -4,3 +4,8 @@ __pycache__/
 *.pyc
 .hf_home
 .DS_Store
+models/
+outputs/
+face/
+faceswap.py
+uv.lock

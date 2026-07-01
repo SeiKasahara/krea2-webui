@@ -6,12 +6,24 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "torch>=2.9.0",
+    "torchvision>=0.24.0",
     "transformers==4.57.1",
     "safetensors>=0.4.0",
     "pillow>=10.0.0",
     "einops>=0.7.0",
     "diffusers>=0.32.0",
     "click>=8.4.1",
+    "accelerate>=1.14.0",
+    "spandrel>=0.4.0",
+]
+
+# Optional local-only extra. Install with `uv sync --extra faceswap`.
+[project.optional-dependencies]
+faceswap = [
+    "insightface>=0.7.3",
+    "onnxruntime>=1.17.0",
+    "opencv-python>=4.7.0",
+    "scikit-image>=0.21.0",
 ]
 
 [[tool.uv.index]]
@@ -21,3 +33,4 @@ explicit = true
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+torchvision = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]

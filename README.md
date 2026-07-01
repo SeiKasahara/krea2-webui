@@ -1,6 +1,10 @@
-# Krea 2 (K2)
+# Krea 2 (K2) — Local fp8 fork
 
-Krea 2 - an image generation model from [Krea AI](https://www.krea.ai).
+> **Community fork.** This repository adds an **fp8 + phased-offload runtime** and a
+> **self-contained Web UI** so Krea 2 runs locally on a single **16 GB** consumer GPU.
+> It is built on top of Krea AI's official [Krea 2](https://www.krea.ai) inference code —
+> all model credit belongs to Krea AI. The original project documentation is preserved
+> below the fork notes.
 
 ---
 
@@ -14,6 +18,88 @@ Krea 2 - an image generation model from [Krea AI](https://www.krea.ai).
 <img src="assets/big.png" alt="k2 banner">
 
 <img src="assets/k2.png" alt="k2 banner">
+
+## What this fork adds
+
+The stock `inference.py` needs **~35 GB of VRAM** (26 GB bf16 DiT + Qwen3-VL-4B encoder + VAE)
+and will OOM on a laptop GPU. This fork adds fp8 weight-only quantization for the DiT
+(~13 GB resident) plus phased CPU↔GPU offload (encode → free encoder → load DiT → denoise →
+free DiT → decode), so Krea 2 runs comfortably on **16 GB**.
+
+- **`webui.py` + `webui/index.html`** — a dependency-free local Web UI (Python stdlib
+  `http.server`, no web framework) at `http://127.0.0.1:7860`, featuring:
+  - **Multiple checkpoints** in one click — RedMix / DarkBeast (community fp8 finetunes) plus
+    the official Turbo / RAW, each with recommended step/CFG/mu presets.
+  - A conversational **prompt assistant** that reuses the Qwen3-VL text encoder as a chat +
+    vision model (understands an attached reference image) — **no extra VRAM**.
+  - A built-in **ESRGAN upscaler** (2× / 4× / 8×, tiled so large images never OOM).
+  - Re-roll, random seed, resolution presets, aspect swap, and live progress.
+  - A bilingual (中文 / English) interface.
+- **`inference_fp8.py`** — the fp8 command-line generator (same flags as the original CLI).
+- **`run.bat`** — a double-click launcher for Windows that sets the model paths and starts the UI.
+
+## Requirements
+
+- **GPU:** 16 GB VRAM recommended. Tested on an **RTX 4090 Laptop (16 GB)**; ~32 GB system RAM.
+- **Python 3.12+** with [`uv`](https://github.com/astral-sh/uv).
+- **Practical resolution ceiling ≈ 1536²** on 16 GB — 1024²–1280² is the sweet spot.
+- **Windows note:** `torch.compile` has no Triton on Windows, so the `@torch.compile` ops must
+  run eagerly (`TORCHDYNAMO_DISABLE=1`). `webui.py` and `run.bat` set this for you.
+
+## Models
+
+Place the following files in `models/` (or point the matching environment variable at them).
+Only the checkpoints you want to use are required.
+
+| Component | File in `models/` | Env override |
+|-----------|-------------------|--------------|
+| DiT · RAW (official) | `raw.safetensors` | `OSS_RAW` |
+| DiT · Turbo (official) | `turbo.safetensors` | `OSS_TURBO` |
+| DiT · RedMix (community fp8) | `redcraftKREA2RedMix_krea2Edition.safetensors` | `OSS_REDMIX` |
+| DiT · DarkBeast (community fp8) | `darkBeastKrea2_darkBeastKREA2.safetensors` | `OSS_DARKBEAST` |
+| Text encoder (Qwen3-VL-4B, fp8) | `qwen3VLInstruct4bHeretic_v10.safetensors` | `KREA_ENCODER` |
+| VAE (Krea 2 Real) | `krea2RealVae_v10.safetensors` | `KREA_VAE` |
+| Upscaler (NMKD 8×) | `8x_NMKD-Superscale_150000_G.pth` | `KREA_UPSCALER` |
+
+Turbo / RAW come from the official Hugging Face links above. The RedMix / DarkBeast / Heretic
+encoder / Real VAE / NMKD files are community models — download them separately and drop them
+in `models/`. `models/`, `outputs/`, and `.venv/` are gitignored.
+
+## Quick start (Web UI)
+
+```bash
+uv sync                    # install dependencies
+uv run webui.py            # then open http://127.0.0.1:7860
+```
+
+On Windows you can simply **double-click `run.bat`** (it wires up the model paths and launches
+the server). The pipeline (text encoder + VAE) loads in a background thread, so the page opens
+immediately and shows a loading state until the models are ready.
+
+## Command line (fp8)
+
+```bash
+# Turbo — few-step, CFG disabled
+uv run inference_fp8.py "a fox walking in the snow" \
+    --checkpoint oss_turbo --steps 8 --cfg 0 --mu 1.15 --width 1024 --height 1024
+
+# RAW — full sampler with classifier-free guidance
+uv run inference_fp8.py "a fox walking in the snow" \
+    --checkpoint oss_raw --steps 52 --cfg 3.5
+```
+
+`inference_fp8.py` accepts the same options as the original CLI (documented under
+[Options](#options) below), plus the community `redmix` / `darkbeast` checkpoint choices.
+
+## UI
+
+<img src="assets/UI.png" alt="UI">
+
+---
+
+# Krea 2 (K2) — original project documentation
+
+Krea 2 - an image generation model from [Krea AI](https://www.krea.ai).
 
 This is the official repository for the open version of Krea 2, an image model trained from scratch focused on creative and stylistic exploration. The repository contains inference code and instructions to run the model.
 
@@ -39,6 +125,9 @@ export OSS_TURBO=...
 ## Usage
 
 The following commands run inference using the two available checkpoints with recommended settings.
+
+> The examples below use the stock `inference.py` (full-precision, ~35 GB VRAM). On a 16 GB GPU,
+> substitute `inference_fp8.py` — the flags are identical.
 
 ### Raw (`oss_raw`)
 
