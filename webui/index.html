@@ -266,8 +266,8 @@
     <div class="section">
       <div class="section-title">模型 <span class="en">Checkpoint</span></div>
       <div class="seg" id="ckpt">
-        <button data-v="redmix" class="on">RedMix</button>
-        <button data-v="darkbeast">DarkBeast</button>
+        <button data-v="community1" class="on">Community1</button>
+        <button data-v="community2">Community2</button>
         <button data-v="oss_turbo">Turbo</button>
         <button data-v="oss_raw">RAW</button>
       </div>
@@ -402,12 +402,12 @@ const ICON = {
 };
 
 const PRESETS = {
-  redmix:    { steps: 10, cfg: 0.0, mu: "1.15" },
-  darkbeast: { steps: 12, cfg: 0.0, mu: "1.15" },
-  oss_turbo: { steps: 8,  cfg: 0.0, mu: "1.15" },
-  oss_raw:   { steps: 52, cfg: 3.5, mu: "" },
+  community1: { steps: 10, cfg: 0.0, mu: "1.15" },
+  community2: { steps: 12, cfg: 0.0, mu: "1.15" },
+  oss_turbo:  { steps: 8,  cfg: 0.0, mu: "1.15" },
+  oss_raw:    { steps: 52, cfg: 3.5, mu: "" },
 };
-let checkpoint = "redmix";
+let checkpoint = "community1";
 let polling = false;
 let busyUI = false;  // a generation (or re-roll) is in flight
 let upscaleScale = 4;

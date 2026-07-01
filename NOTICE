@@ -1,0 +1,13 @@
+Krea 2 is licensed under the Krea 2 Community License Agreement.
+For more information, visit https://krea.ai/krea-2-licensing.
+
+This repository distributes inference code and a local web UI for the Krea 2 model.
+It is modified and extended from the original Krea 2 release (fp8 quantization, phased
+CPU<->GPU offload, a web UI, an ESRGAN upscaler, and a prompt assistant). It does NOT
+include or redistribute any Krea 2 model weights, nor any third-party community model
+weights; those must be obtained separately by the user.
+
+All right, title, and interest in the Krea 2 model belong to Krea.ai, Inc. This project
+is not an official Krea product and is not endorsed by Krea.
+
+The full license text is in LICENSE.md and docs/KREA-2-COMMUNITY-LICENSE.

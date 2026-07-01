@@ -24,21 +24,23 @@ from mmdit import SingleStreamDiT
 from sampling import prepare, roundup, timesteps
 
 checkpoints = dict(_oss_checkpoints)
-_REDMIX_DEFAULT = os.path.join(
+# Optional community fp8 finetunes (names withheld). Place the files in models/ as
+# community1/community2.safetensors, or point OSS_COMMUNITY1 / OSS_COMMUNITY2 at them.
+_COMMUNITY1_DEFAULT = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "models",
-    "redcraftKREA2RedMix_krea2Edition.safetensors",
+    "community1.safetensors",
 )
-_redmix = os.environ.get("OSS_REDMIX") or _REDMIX_DEFAULT
-checkpoints["redmix"] = _redmix if os.path.exists(_redmix) else None
+_community1 = os.environ.get("OSS_COMMUNITY1") or _COMMUNITY1_DEFAULT
+checkpoints["community1"] = _community1 if os.path.exists(_community1) else None
 
-_DARKBEAST_DEFAULT = os.path.join(
+_COMMUNITY2_DEFAULT = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "models",
-    "darkBeastKrea2_darkBeastKREA2.safetensors",
+    "community2.safetensors",
 )
-_darkbeast = os.environ.get("OSS_DARKBEAST") or _DARKBEAST_DEFAULT
-checkpoints["darkbeast"] = _darkbeast if os.path.exists(_darkbeast) else None
+_community2 = os.environ.get("OSS_COMMUNITY2") or _COMMUNITY2_DEFAULT
+checkpoints["community2"] = _community2 if os.path.exists(_community2) else None
 
 FP8 = torch.float8_e4m3fn
 FP8_MAX = torch.finfo(FP8).max  # 448.0
@@ -122,7 +124,7 @@ def _stream_quantize(model: nn.Module, f, device: str) -> None:
 
     Handles both source formats transparently, per tensor:
       * bf16 weights (oss_raw / oss_turbo) -> quantized to fp8 per output channel on the fly.
-      * raw float8_e4m3fn weights (e.g. darkBeast — a plain ComfyUI fp8 cast with no scale)
+      * raw float8_e4m3fn weights (a plain ComfyUI fp8 cast with no per-tensor scale)
         -> loaded directly with unit scale, avoiding a needless second rounding.
     Keys may carry a `model.diffusion_model.` prefix (stripped here).
     """

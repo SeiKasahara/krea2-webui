@@ -81,7 +81,7 @@ class K2Pipeline:
         if checkpoint not in checkpoints or checkpoints[checkpoint] is None:
             raise RuntimeError(
                 f"checkpoint '{checkpoint}' is unavailable — set its env var "
-                "(OSS_RAW / OSS_TURBO / OSS_REDMIX) or place the file in models/."
+                "(OSS_RAW / OSS_TURBO / OSS_COMMUNITY1 / OSS_COMMUNITY2) or place the file in models/."
             )
         path = checkpoints[checkpoint]
         # Stream + quantize to fp8 directly onto the GPU.

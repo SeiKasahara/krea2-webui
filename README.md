@@ -28,8 +28,8 @@ free DiT → decode), so Krea 2 runs comfortably on **16 GB**.
 
 - **`webui.py` + `webui/index.html`** — a dependency-free local Web UI (Python stdlib
   `http.server`, no web framework) at `http://127.0.0.1:7860`, featuring:
-  - **Multiple checkpoints** in one click — RedMix / DarkBeast (community fp8 finetunes) plus
-    the official Turbo / RAW, each with recommended step/CFG/mu presets.
+  - **Multiple checkpoints** in one click — two community fp8 finetunes (Community1 / Community2)
+    plus the official Turbo / RAW, each with recommended step/CFG/mu presets.
   - A conversational **prompt assistant** that reuses the Qwen3-VL text encoder as a chat +
     vision model (understands an attached reference image) — **no extra VRAM**.
   - A built-in **ESRGAN upscaler** (2× / 4× / 8×, tiled so large images never OOM).
@@ -55,15 +55,15 @@ Only the checkpoints you want to use are required.
 |-----------|-------------------|--------------|
 | DiT · RAW (official) | `raw.safetensors` | `OSS_RAW` |
 | DiT · Turbo (official) | `turbo.safetensors` | `OSS_TURBO` |
-| DiT · RedMix (community fp8) | `redcraftKREA2RedMix_krea2Edition.safetensors` | `OSS_REDMIX` |
-| DiT · DarkBeast (community fp8) | `darkBeastKrea2_darkBeastKREA2.safetensors` | `OSS_DARKBEAST` |
+| DiT · Community 1 (community fp8) | `community1.safetensors` | `OSS_COMMUNITY1` |
+| DiT · Community 2 (community fp8) | `community2.safetensors` | `OSS_COMMUNITY2` |
 | Text encoder (Qwen3-VL-4B, fp8) | `qwen3VLInstruct4bHeretic_v10.safetensors` | `KREA_ENCODER` |
 | VAE (Krea 2 Real) | `krea2RealVae_v10.safetensors` | `KREA_VAE` |
 | Upscaler (NMKD 8×) | `8x_NMKD-Superscale_150000_G.pth` | `KREA_UPSCALER` |
 
-Turbo / RAW come from the official Hugging Face links above. The RedMix / DarkBeast / Heretic
-encoder / Real VAE / NMKD files are community models — download them separately and drop them
-in `models/`. `models/`, `outputs/`, and `.venv/` are gitignored.
+Turbo / RAW come from the official Hugging Face links above. The Community 1 / Community 2 /
+encoder / VAE / NMKD files are third-party community models — download them separately and drop
+them in `models/` under the file names shown above. `models/`, `outputs/`, and `.venv/` are gitignored.
 
 ## Quick start (Web UI)
 
@@ -89,7 +89,23 @@ uv run inference_fp8.py "a fox walking in the snow" \
 ```
 
 `inference_fp8.py` accepts the same options as the original CLI (documented under
-[Options](#options) below), plus the community `redmix` / `darkbeast` checkpoint choices.
+[Options](#options) below), plus the community `community1` / `community2` checkpoint choices.
+
+## Responsible use & content safety
+
+This is a local research/hobby tool. By using it you agree to the
+[Krea 2 Community License](https://krea.ai/krea-2-licensing) and its Acceptable Use Policy.
+
+- **You are solely responsible for what you generate.** Do not use the model or its outputs for
+  unlawful, harmful, deceptive, infringing, or non-consensual purposes.
+- **No content filter is bundled.** This local UI ships without moderation. If you deploy it as a
+  hosted or public-facing service, you **must** add reasonable content filtering per §4.2 of the
+  license — for example an NSFW image classifier (e.g. `Falconsai/nsfw_image_detection`, NudeNet,
+  or the CompVis safety checker) or a moderation API (e.g. Hive, Azure AI Content Safety).
+- **Disclose AI-generated content** where required by applicable law or platform policy.
+- Third-party community checkpoints are downloaded and used at your own discretion and under
+  their own terms; they are not provided by or affiliated with this project.
+- See the [Safety Guide](docs/safety.md) for more.
 
 ## UI
 
